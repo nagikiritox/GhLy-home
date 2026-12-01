@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>扫码进入 · YOUR NAME</title>
+  <meta name="description" content="网站入口二维码，支持下载高清 PNG 与 SVG，适合屏幕分享或线下打印。">
+  <meta name="theme-color" content="#f2efe6">
+  <meta name="color-scheme" content="light">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/styles.css">
+  <noscript><style>.qr-url,.qr-toast{display:none}</style></noscript>
+  <script>document.documentElement.classList.add("js");</script>
+  <script defer src="site.config.js"></script>
+  <script defer src="assets/main.js"></script>
+</head>
+<body class="qr-page">
+  <a class="skip-link" href="#qr-main">跳到主要内容</a>
+  <div class="grain" aria-hidden="true"></div>
+
+  <header class="qr-header">
+    <a class="brand" href="./" aria-label="返回首页">
+      <span class="brand-mark">Y</span>
+      <span class="brand-name" data-site-name>YOUR NAME</span>
+    </a>
+    <a class="qr-back" href="./">
+      <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M16 10H4m5-5-5 5 5 5"/></svg>
+      返回网站
+    </a>
+  </header>
+
+  <main id="qr-main" class="qr-main">
+    <div class="qr-copy">
+      <p class="eyebrow">
+        <span class="status-dot" aria-hidden="true"></span>
+        SHARE THE PORTAL
+        <span class="eyebrow-slash">/</span>
+        QR CODE
+      </p>
+      <h1>把入口，<br>带到<em>线下。</em></h1>
+      <p>
+        这是一枚指向本站的二维码。它不依赖第三方短链，
+        编码的就是你的 GitHub Pages 地址；只要网址不变，
+        这枚码就一直有效。
+      </p>
+
+      <ul class="qr-points">
+        <li><span>01</span><div>内容更新不需要换二维码，重新打开网页即可。</div></li>
+        <li><span>02</span><div>下载 1600px PNG 用于屏幕或海报，SVG 用于大幅印刷。</div></li>
+        <li><span>03</span><div>如果更换仓库名或自定义域名，需要重新生成并替换旧码。</div></li>
+      </ul>
+
+      <p class="qr-tip">
+        <strong>长期有效的秘诀：</strong>部署后不要随意修改仓库名。
+        如果以后想换域名，建议同时保留原来的 GitHub Pages 地址作为跳转。
+      </p>
+    </div>
+
+    <section class="qr-panel" aria-label="二维码下载">
+      <div class="qr-frame">
+        <img
+          id="qrImage"
+          class="qr-image"
+          src="assets/qr-code.svg"
+          alt="指向本站的二维码"
+          width="1600"
+          height="1600"
+        >
+        <div id="qrFallback" class="qr-fallback">
+          <div>
+            <strong>二维码将在部署时生成</strong>
+            当前预览中没有发现二维码文件。
+            <br>部署到 GitHub Pages 后会自动生成。
+            <code>npm run qr -- https://你的地址/</code>
+          </div>
+        </div>
+      </div>
+
+      <div class="qr-panel-meta">
+        <span>SCAN TO ENTER</span>
+        <span>ERROR CORRECTION · H</span>
+      </div>
+      <p class="qr-url" data-qr-url>正在读取当前网址…</p>
+
+      <div class="qr-actions">
+        <a class="qr-button qr-button--primary" href="assets/qr-code.png" download="qr-code.png">
+          下载 PNG
+        </a>
+        <a class="qr-button" href="assets/qr-code.svg" download="qr-code.svg">
+          下载 SVG
+        </a>
+        <button class="qr-button" id="printQr" type="button">打印</button>
+        <button class="qr-button" id="copyLink" type="button">复制链接</button>
+      </div>
+      <p class="qr-toast" id="qrToast" role="status" aria-live="polite"></p>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <span>© <span data-year>2026</span> <span data-site-name>YOUR NAME</span></span>
+    <span class="footer-note">A SMALL DIGITAL HOME</span>
+    <a href="./">回到首页 <span aria-hidden="true">↗</span></a>
+  </footer>
+</body>
+</html>

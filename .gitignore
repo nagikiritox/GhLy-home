@@ -1,0 +1,10 @@
+node_modules/
+_site/
+.DS_Store
+Thumbs.db
+
+# Generated for the deployed URL by the GitHub Actions workflow.
+assets/qr-code.png
+assets/qr-code.svg
+assets/qr-card.svg
+assets/qr-code.json

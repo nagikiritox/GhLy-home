@@ -1,0 +1,15 @@
+{
+  "name": "qr-landing",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "A small static landing page with a print-ready, persistent QR code.",
+  "scripts": {
+    "qr": "node tools/generate-qr.mjs",
+    "build": "node tools/build-site.mjs",
+    "preview": "node tools/preview.mjs"
+  },
+  "devDependencies": {
+    "qrcode": "^1.5.4"
+  }
+}
