@@ -358,12 +358,33 @@
       demo.hidden = false;
     });
 
+    function cloudInput() {
+      const email = $("#cloudEmail").value.trim();
+      const password = $("#cloudPassword").value;
+      const error = $("#cloudError");
+      if (!/^\S+@\S+\.\S+$/.test(email)) {
+        error.textContent = "请先填写有效的邮箱地址。";
+        $("#cloudEmail")?.focus();
+        return null;
+      }
+      if (password.length < 6) {
+        error.textContent = "密码至少需要 6 位。";
+        $("#cloudPassword")?.focus();
+        return null;
+      }
+      return { email, password };
+    }
+
     form?.addEventListener("submit", async (event) => {
       event.preventDefault();
       const error = $("#cloudError");
       error.textContent = "";
+      const values = cloudInput();
+      if (!values) return;
+      error.textContent = "正在验证身份…";
       try {
-        await cloud.signIn($("#cloudEmail").value.trim(), $("#cloudPassword").value);
+        await cloud.signIn(values.email, values.password);
+        error.textContent = "正在加载云端空间…";
         applyCloudResult(await cloud.loadState());
         closeDialog($("#loginDialog"));
         panel.hidden = true;
@@ -377,16 +398,16 @@
     $("#cloudSignUp")?.addEventListener("click", async () => {
       const error = $("#cloudError");
       error.textContent = "";
+      const values = cloudInput();
+      if (!values) return;
+      error.textContent = "正在创建云端账户…";
       try {
-        const result = await cloud.signUp(
-          $("#cloudEmail").value.trim(),
-          $("#cloudPassword").value,
-          $("#cloudName").value.trim()
-        );
+        const result = await cloud.signUp(values.email, values.password, $("#cloudName").value.trim());
         if (!result.session) {
           error.textContent = "注册成功，请先到邮箱完成验证，然后回到这里登录。";
           return;
         }
+        error.textContent = "正在加载云端空间…";
         applyCloudResult(await cloud.loadState());
         closeDialog($("#loginDialog"));
         panel.hidden = true;

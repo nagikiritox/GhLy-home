@@ -21,8 +21,8 @@
 
   async function getSessionUser() {
     if (!client) return null;
-    const { data } = await client.auth.getUser();
-    currentUser = data?.user || null;
+    const { data } = await client.auth.getSession();
+    currentUser = data?.session?.user || null;
     return currentUser;
   }
 
@@ -49,9 +49,9 @@
 
   async function signIn(email, password) {
     if (!enabled) throw new Error("Supabase 尚未配置。");
-    const { error } = await client.auth.signInWithPassword({ email, password });
+    const { data, error } = await client.auth.signInWithPassword({ email, password });
     if (error) throw error;
-    currentUser = await getSessionUser();
+    currentUser = data.user;
     return currentUser;
   }
 
@@ -60,7 +60,10 @@
     const { data, error } = await client.auth.signUp({
       email,
       password,
-      options: { data: { display_name: displayName || email.split("@")[0] } },
+      options: {
+        data: { display_name: displayName || email.split("@")[0] },
+        emailRedirectTo: new URL("./", window.location.href).href,
+      },
     });
     if (error) throw error;
     if (data.session) currentUser = data.user;
@@ -87,48 +90,25 @@
 
   async function loadState() {
     if (!enabled) throw new Error("Supabase 尚未配置。");
-    const user = await getSessionUser();
+    const user = currentUser || await getSessionUser();
     if (!user) throw new Error("没有云端登录会话。");
-    const own = await ensureProfile(user);
-    const privateResult = await client.from("private_profiles").select("address").eq("user_id", user.id).maybeSingle();
-    const ownAddress = privateResult.data?.address || "";
-    let partner = null;
-    if (own.partner_id) {
-      const result = await client.from("profiles").select("*").eq("id", own.partner_id).maybeSingle();
-      if (result.error) throw result.error;
-      partner = result.data;
-    }
 
-    const spaceResult = await client.from("spaces").select("*").eq("user_id", user.id).maybeSingle();
-    if (spaceResult.error) throw spaceResult.error;
-    let ownSpace = spaceResult.data?.data;
+    // One RPC round-trip instead of 6-8 sequential REST requests.
+    const { data, error } = await client.rpc("get_home_state");
+    if (error) throw error;
 
-    if (!ownSpace) {
-      ownSpace = emptySpace();
-      await client.from("spaces").upsert({ user_id: user.id, data: ownSpace });
-    }
+    const own = data.profile;
+    const partner = data.partner;
+    const ownSpace = { ...emptySpace(), ...(data.space?.data || {}) };
+    const partnerSpace = partner ? { ...emptySpace(), ...(data.partner_space?.data || {}) } : emptySpace();
+    const shared = { ...emptyShared, ...(data.couple?.data || {}) };
 
-    let partnerSpace = emptySpace();
-    if (partner) {
-      const result = await client.from("spaces").select("*").eq("user_id", partner.id).maybeSingle();
-      if (result.error) throw result.error;
-      partnerSpace = result.data?.data || emptySpace();
-    }
-
-    let couple = null;
-    if (partner) {
-      const result = await client.from("couples").select("*").or(`user_a.eq.${user.id},user_b.eq.${user.id}`).maybeSingle();
-      if (result.error) throw result.error;
-      couple = result.data;
-    }
-
-    const shared = { ...emptyShared, ...(couple?.data || {}) };
     const state = {
       current: "gh",
       bound: Boolean(partner),
-      moods: Array.isArray(ownSpace?.moods) && ownSpace.moods.length ? ownSpace.moods : [...defaultMoods],
+      moods: Array.isArray(ownSpace.moods) && ownSpace.moods.length ? ownSpace.moods : [...defaultMoods],
       profiles: {
-        gh: { ...mapProfile(own), name: own.display_name || user.email.split("@")[0], info: { ...(own.info || {}), address: ownAddress } },
+        gh: { ...mapProfile(own), name: own.display_name || user.email.split("@")[0], info: { ...(own.info || {}), address: data.private_address || "" } },
         ly: partner ? mapProfile(partner) : { name: "未绑定", avatar: "", signature: "", wallpaper: "", info: {}, code: "" },
       },
       spaces: { gh: ownSpace, ly: partnerSpace },
@@ -136,7 +116,7 @@
       cloud: {
         userId: user.id,
         email: user.email,
-        coupleId: couple?.id || null,
+        coupleId: data.couple?.id || null,
         bindCode: own.bind_code,
         partnerId: partner?.id || null,
       },
@@ -150,25 +130,25 @@
     const me = state.profiles.gh;
     const publicInfo = { ...(me.info || {}) };
     delete publicInfo.address;
-    const profile = await client.from("profiles").update({
-      display_name: me.name,
-      avatar: me.avatar || "",
-      signature: me.signature || "",
-      wallpaper: me.wallpaper || "",
-      info: publicInfo,
-    }).eq("id", uid);
+    const [profile, privateProfile, space] = await Promise.all([
+      client.from("profiles").update({
+        display_name: me.name,
+        avatar: me.avatar || "",
+        signature: me.signature || "",
+        wallpaper: me.wallpaper || "",
+        info: publicInfo,
+      }).eq("id", uid),
+      client.from("private_profiles").upsert({
+        user_id: uid,
+        address: me.info?.address || "",
+      }),
+      client.from("spaces").upsert({
+        user_id: uid,
+        data: { diary: state.spaces.gh.diary || [], timeline: state.spaces.gh.timeline || [], moods: state.moods || [] },
+      }),
+    ]);
     if (profile.error) throw profile.error;
-
-    const privateProfile = await client.from("private_profiles").upsert({
-      user_id: uid,
-      address: me.info?.address || "",
-    });
     if (privateProfile.error) throw privateProfile.error;
-
-    const space = await client.from("spaces").upsert({
-      user_id: uid,
-      data: { diary: state.spaces.gh.diary || [], timeline: state.spaces.gh.timeline || [], moods: state.moods || [] },
-    });
     if (space.error) throw space.error;
 
     if (state.cloud.coupleId) {

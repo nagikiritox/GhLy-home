@@ -142,6 +142,64 @@ create trigger on_auth_user_created
 after insert on auth.users
 for each row execute function public.handle_new_user();
 
+-- One round-trip bootstrap: own profile, partner, spaces, couple, private address.
+create or replace function public.get_home_state()
+returns jsonb
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  me uuid := auth.uid();
+  p public.profiles;
+  partner public.profiles;
+  os public.spaces;
+  ps public.spaces;
+  c public.couples;
+  addr text;
+begin
+  if me is null then raise exception 'NOT_AUTHENTICATED'; end if;
+
+  select * into p from public.profiles where id = me;
+  if p.id is null then
+    insert into public.profiles (id, display_name)
+    values (me, 'USER')
+    on conflict (id) do nothing;
+    select * into p from public.profiles where id = me;
+  end if;
+
+  select * into os from public.spaces where user_id = me;
+  if os.user_id is null then
+    insert into public.spaces (user_id, data)
+    values (me, '{"diary":[],"timeline":[]}'::jsonb)
+    on conflict (user_id) do nothing;
+    select * into os from public.spaces where user_id = me;
+  end if;
+
+  select address into addr from public.private_profiles where user_id = me;
+
+  if p.partner_id is not null then
+    select * into partner from public.profiles where id = p.partner_id;
+    select * into ps from public.spaces where user_id = p.partner_id;
+    select * into c from public.couples
+      where (user_a = me and user_b = p.partner_id)
+         or (user_b = me and user_a = p.partner_id)
+      limit 1;
+  end if;
+
+  return jsonb_build_object(
+    'profile', to_jsonb(p),
+    'private_address', coalesce(addr, ''),
+    'partner', case when partner.id is null then null else to_jsonb(partner) end,
+    'space', coalesce(to_jsonb(os), '{}'::jsonb),
+    'partner_space', case when ps.user_id is null then null else to_jsonb(ps) end,
+    'couple', case when c.id is null then null else to_jsonb(c) end
+  );
+end;
+$$;
+
+grant execute on function public.get_home_state() to authenticated;
+
 -- Bind two users by code
 create or replace function public.bind_partner(p_code text)
 returns uuid
@@ -215,7 +273,9 @@ begin
   ) then
     raise exception 'INVALID_CODE';
   end if;
-  select address into address from public.private_profiles where user_id = partner;
+  select pp.address into address
+  from public.private_profiles pp
+  where pp.user_id = partner;
   return coalesce(address, '');
 end;
 $$;

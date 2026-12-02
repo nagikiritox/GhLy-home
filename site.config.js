@@ -8,8 +8,8 @@ window.SITE_CONFIG = {
     netease: "",
   },
   supabase: {
-    url: "https://myfewntkthntzircowwe.supabase.co",
-    anonKey: "sb_publishable_3pzeX-gP2CImVK3kT0qJew_zYBjDeea",
+    url: "",
+    anonKey: "",
   },
   users: {
     gh: {

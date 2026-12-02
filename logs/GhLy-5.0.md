@@ -30,6 +30,34 @@
 - 支持拖入导入、多选、全选、批量备注、批量删除
 - 照片墙桌面 5 列、平板 4 列、手机 2 列
 
+## 地址验证 SQL 修复
+
+- 修复 `reveal_partner_address()` 中 `address` 列名与变量名冲突
+- 查询改为使用 `pp.address` 限定
+- 需要在 Supabase SQL Editor 重新执行该函数
+
+## 云端登录延迟优化
+
+- 新增 `get_home_state()` RPC，一次请求取回个人资料、对方资料、两个空间和共同空间
+- 登录后加载从 6–8 次串行请求降到 1 次 RPC
+- 移除登录后多余的 `getUser()` 网络请求，改用本地 session
+- 保存资料、私密地址、空间改为并行请求
+- 登录/注册期间显示“正在验证”“正在加载云端空间”状态
+- 仍受 Supabase 区域和跨境网络影响；如长期很慢，建议换 Singapore/Tokyo 区域或自定义 SMTP/网络
+
+## 邮件确认跳转修复
+
+- 注册时传入 `emailRedirectTo`，确认邮件回到当前 GitHub Pages 站点
+- 需要同时在 Supabase 配置 Site URL 和 Redirect URLs
+- 旧邮件中的 `localhost:3000` 链接是一次性链接，配置更新后需重新发送
+
+## 云端注册修复
+
+- 云端登录/注册增加邮箱格式校验
+- 密码少于 6 位时直接提示，不再把空请求发给 Supabase
+- 说明 `Anonymous sign-ins are disabled` 是空邮箱/空密码请求导致
+- 不需要开启 Supabase 的匿名登录
+
 ## 布局修复
 
 - 桌面端房间内容取消 66rem 最大宽度，改为铺满可用区域

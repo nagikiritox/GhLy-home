@@ -13,6 +13,8 @@ GhLy-Home 已接入 Supabase（邮箱 + 密码登录、双人绑定、云端数�
 
 进入 **SQL Editor**，把本目录的 `schema.sql` 全部粘贴并运行一次。
 
+如果之前已经执行过旧版 `schema.sql`，请再次完整执行一次，以创建新的 `get_home_state()` 函数。重复执行是安全的。
+
 执行后会创建：
 
 | 表 | 用途 |
