@@ -1,8 +1,12 @@
 window.SITE_CONFIG = {
-  brand: "G&L",
-  title: "G&L // JOINT ARCHIVE",
+  brand: "GhLy",
+  title: "GhLy-Home // JOINT ARCHIVE",
   archive: "ARCHIVE 07 / CO-EXISTENCE",
   location: "CHINA · ONLINE",
+  musicApis: {
+    qq: "",
+    netease: "",
+  },
   users: {
     gh: {
       id: "gh",
