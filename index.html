@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>G&L // JOINT ARCHIVE</title>
   <meta name="description" content="一个只属于两个人的联合档案空间。">
-  <meta name="theme-color" content="#e9e5da">
+  <meta name="theme-color" content="#f4f1e9">
   <meta name="color-scheme" content="light">
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="assets/styles.css">
@@ -16,10 +16,7 @@
   <div class="boot" id="boot" role="dialog" aria-label="启动动画" aria-modal="true">
     <div class="boot-corner boot-corner--tl"></div>
     <div class="boot-corner boot-corner--br"></div>
-    <div class="boot-meta">
-      <span>RHINE-STYLE ARCHIVE TERMINAL</span>
-      <span>BOOT SEQUENCE / PLACEHOLDER</span>
-    </div>
+    <div class="boot-meta"><span>RHINE-STYLE ARCHIVE TERMINAL</span><span>BOOT SEQUENCE / PLACEHOLDER</span></div>
     <div class="boot-core">
       <div class="boot-symbol">G<span>&</span>L</div>
       <p class="boot-kicker">CO-EXISTENCE PROTOCOL</p>
@@ -31,29 +28,25 @@
   </div>
 
   <header class="topbar">
-    <a class="brand" href="./" aria-label="G&L 联合档案首页">
-      <span class="brand-mark">G<span>&</span>L</span>
-      <span class="brand-copy">JOINT ARCHIVE<small>联合档案终端</small></span>
-    </a>
-    <div class="topbar-center">
-      <span class="signal"><i></i> SYSTEM ONLINE</span>
-      <span class="topbar-divider"></span>
-      <span>ARCHIVE 07</span>
+    <div class="topbar-left">
+      <a class="brand" href="#home" aria-label="G&L 联合档案首页">
+        <span class="brand-mark">G<span>&</span>L</span>
+        <span class="brand-copy">JOINT ARCHIVE<small>联合档案终端</small></span>
+      </a>
+      <div class="nav-arrows" aria-label="浏览历史">
+        <button class="nav-arrow" id="navBack" type="button" title="后退：Alt+← / 鼠标侧键 / 按住右键左拖">←</button>
+        <button class="nav-arrow" id="navFwd" type="button" title="前进：Alt+→ / 鼠标侧键 / 按住右键右拖">→</button>
+      </div>
     </div>
-    <div class="topbar-actions">
-      <span class="clock"><span data-clock>--:--</span> CST</span>
-      <button class="top-login" id="loginTrigger" type="button">登录 <span>↗</span></button>
-    </div>
+    <div class="topbar-center"><span class="signal"><i></i> SYSTEM ONLINE</span><span class="topbar-divider"></span><span>ARCHIVE 07</span></div>
+    <div class="topbar-actions"><span class="clock"><span data-clock>--:--</span> CST</span><button class="top-login" id="loginTrigger" type="button">登录 <span>↗</span></button></div>
   </header>
 
-  <main class="shell">
+  <main class="shell" id="homeView">
     <aside class="rail rail-left" aria-label="左侧用户栏">
-      <div class="rail-top">
-        <span class="micro" id="leftLabel">SUBJECT A</span>
-        <span class="rail-state" id="leftState">UNAUTHORIZED</span>
-      </div>
+      <div class="rail-top"><span class="micro" id="leftLabel">SUBJECT A</span><span class="rail-state" id="leftState">UNAUTHORIZED</span></div>
       <div class="identity">
-        <div class="avatar" id="leftAvatar">?</div>
+        <div class="avatar avatar--self" id="leftAvatar">?</div>
         <p class="identity-kicker">PRIMARY IDENTITY</p>
         <h2 id="leftName">未登录</h2>
         <p class="identity-role" id="leftRole">NO IDENTITY SIGNAL</p>
@@ -64,75 +57,62 @@
         <div><dt>LINK</dt><dd id="leftLink">UNBOUND</dd></div>
       </dl>
       <div class="rail-spacer"></div>
-      <button class="rail-action" id="enterLeft" type="button" disabled>
-        <span>进入我的空间</span><span class="action-code">EDIT</span>
-      </button>
+      <button class="rail-action" id="enterLeft" type="button" disabled><span>进入我的空间</span><span class="action-code">EDIT</span></button>
       <button class="rail-text-btn" id="logoutBtn" type="button" hidden>退出当前身份 / LOG OUT</button>
       <div class="barcode" aria-hidden="true"></div>
       <p class="rail-foot">AUTHORIZED PERSONNEL ONLY</p>
     </aside>
 
     <section class="core" aria-labelledby="heroTitle">
-      <div class="core-top">
-        <span class="micro">CO-EXISTENCE PROTOCOL / 01</span>
-        <span class="core-sync"><i></i> SYNC 100%</span>
-      </div>
-
+      <div class="core-top"><span class="micro">CO-EXISTENCE PROTOCOL / 01</span><span class="core-sync"><i></i> SYNC 100%</span></div>
       <div class="hero">
         <p class="hero-kicker">TWO INDIVIDUALS. ONE SHARED ARCHIVE.</p>
         <h1 id="heroTitle">两个个体。<br><span>一个共同档案。</span></h1>
-        <p class="hero-desc">这里保存两个人的时间、记忆与未完成的计划。先验证身份，再进入属于你的那一侧。</p>
+        <p class="hero-desc">两个独立空间，一个共同房间。登录个人身份，绑定另一个人，然后一起留下时间。</p>
       </div>
 
       <section class="auth-panel" aria-label="身份验证">
-        <div class="panel-head">
-          <span>IDENTITY GATE / 身份入口</span>
-          <span class="panel-status" id="authStatus">UNAUTHORIZED</span>
-        </div>
-
+        <div class="panel-head"><span>IDENTITY GATE / 身份入口</span><span class="panel-status" id="authStatus">UNAUTHORIZED</span></div>
         <div id="guestPanel">
           <div class="guest-grid">
-            <div>
-              <p class="panel-title">还没有建立连接？</p>
-              <p class="panel-copy">登录个人档案，绑定另一位用户，开启双人空间。</p>
-            </div>
+            <div><p class="panel-title">还没有建立连接？</p><p class="panel-copy">登录个人档案，绑定另一位用户，开启双人空间。</p></div>
             <button class="primary-btn" id="loginBtn" type="button">登录个人用户 <span>↗</span></button>
           </div>
           <p class="panel-hint">LOCAL DEMO ACCESS · GH-2049 / LY-1024</p>
         </div>
-
         <div id="userPanel" hidden>
           <div class="current-user">
             <span class="current-avatar" id="currentAvatar">G</span>
-            <div>
-              <p class="micro">CURRENT IDENTITY</p>
-              <strong id="currentName">GH</strong>
-            </div>
+            <div><p class="micro">CURRENT IDENTITY</p><strong id="currentName">GH</strong></div>
             <span class="verified">VERIFIED</span>
           </div>
           <div class="binding-row">
-            <div>
-              <p class="micro">PARTNER LINK</p>
-              <strong id="bindingStatus">未绑定</strong>
-            </div>
+            <div><p class="micro">PARTNER LINK</p><strong id="bindingStatus">未绑定</strong></div>
             <button class="secondary-btn" id="bindBtn" type="button">输入绑定码</button>
           </div>
         </div>
+      </section>
+
+      <section class="shared-entry" id="sharedEntry" aria-label="共同空间入口">
+        <div class="shared-mark">G<span>↔</span>L</div>
+        <div class="shared-copy">
+          <p class="micro">SHARED SPACE / 03</p>
+          <h2>共同空间</h2>
+          <p>相册、纪念日、小事件、留言板、一起听与观剧收藏。绑定后，两个人都可以编辑。</p>
+        </div>
+        <button class="shared-btn" id="enterShared" type="button" disabled><span id="sharedBtnText">等待绑定</span><span>↗</span></button>
       </section>
 
       <div class="core-metrics">
         <div><span class="micro">ARCHIVE</span><strong>07</strong></div>
         <div><span class="micro">MODE</span><strong>PRIVATE</strong></div>
         <div><span class="micro">LOCAL TIME</span><strong><span data-clock>--:--</span></strong></div>
-        <div><span class="micro">END-TO-END</span><strong class="cyan">STANDBY</strong></div>
+        <div><span class="micro">NAVIGATION</span><strong class="cyan">GESTURE ON</strong></div>
       </div>
     </section>
 
     <aside class="rail rail-right" aria-label="右侧用户栏">
-      <div class="rail-top">
-        <span class="micro" id="rightLabel">SUBJECT B</span>
-        <span class="rail-state" id="rightState">WAITING</span>
-      </div>
+      <div class="rail-top"><span class="micro" id="rightLabel">SUBJECT B</span><span class="rail-state" id="rightState">WAITING</span></div>
       <div class="identity">
         <div class="avatar avatar--partner" id="rightAvatar">?</div>
         <p class="identity-kicker">PARTNER IDENTITY</p>
@@ -145,9 +125,7 @@
         <div><dt>ACCESS</dt><dd id="rightLink">READ ONLY</dd></div>
       </dl>
       <div class="rail-spacer"></div>
-      <button class="rail-action rail-action--ghost" id="enterRight" type="button" disabled>
-        <span>查看对方空间</span><span class="action-code">READ</span>
-      </button>
+      <button class="rail-action rail-action--ghost" id="enterRight" type="button" disabled><span>查看对方空间</span><span class="action-code">READ</span></button>
       <button class="rail-text-btn" id="bindBtnSide" type="button" hidden>建立绑定 / LINK IDENTITY</button>
       <div class="barcode barcode--light" aria-hidden="true"></div>
       <p class="rail-foot">OBSERVER ACCESS · NO EDIT PERMISSION</p>
@@ -155,35 +133,21 @@
   </main>
 
   <footer class="footer">
-    <span>G&L // JOINT ARCHIVE</span>
-    <span class="footer-center">TWO PEOPLE · ONE RECORD · NO EXPIRY</span>
+    <span>G&amp;L // JOINT ARCHIVE</span>
+    <span class="footer-center">右键拖动 / 鼠标侧键 / Alt + ← → 切换页面</span>
     <span><a href="qr.html">入口二维码 ↗</a></span>
   </footer>
 
   <dialog class="modal" id="loginDialog">
     <form class="modal-card" id="loginForm">
-      <div class="modal-head">
-        <span class="micro">IDENTITY VERIFICATION</span>
-        <button class="modal-close" type="button" data-close-dialog aria-label="关闭">×</button>
-      </div>
+      <div class="modal-head"><span class="micro">IDENTITY VERIFICATION</span><button class="modal-close" type="button" data-close-dialog aria-label="关闭">×</button></div>
       <h2>登录个人档案</h2>
       <p class="modal-copy">选择你的身份，并输入访问码。此版本为本地演示登录。</p>
       <div class="profile-picker">
-        <label class="profile-option">
-          <input type="radio" name="profile" value="gh" checked>
-          <span class="profile-letter">G</span>
-          <span><strong>GH</strong><small>PRIMARY</small></span>
-        </label>
-        <label class="profile-option">
-          <input type="radio" name="profile" value="ly">
-          <span class="profile-letter">L</span>
-          <span><strong>LY</strong><small>OBSERVER</small></span>
-        </label>
+        <label class="profile-option"><input type="radio" name="profile" value="gh" checked><span class="profile-letter">G</span><span><strong>GH</strong><small>PRIMARY</small></span></label>
+        <label class="profile-option"><input type="radio" name="profile" value="ly"><span class="profile-letter">L</span><span><strong>LY</strong><small>OBSERVER</small></span></label>
       </div>
-      <label class="field">
-        <span>ACCESS CODE / 访问码</span>
-        <input id="accessCode" name="code" type="text" autocomplete="one-time-code" placeholder="GH-2049" required>
-      </label>
+      <label class="field"><span>ACCESS CODE / 访问码</span><input id="accessCode" name="code" type="text" autocomplete="one-time-code" placeholder="GH-2049" required></label>
       <p class="form-error" id="loginError" role="alert"></p>
       <button class="primary-btn primary-btn--full" type="submit">验证并进入 <span>→</span></button>
       <p class="modal-hint">演示访问码：GH-2049 / LY-1024</p>
@@ -192,58 +156,34 @@
 
   <dialog class="modal" id="bindDialog">
     <form class="modal-card" id="bindForm">
-      <div class="modal-head">
-        <span class="micro">LINK IDENTITY</span>
-        <button class="modal-close" type="button" data-close-dialog aria-label="关闭">×</button>
-      </div>
+      <div class="modal-head"><span class="micro">LINK IDENTITY</span><button class="modal-close" type="button" data-close-dialog aria-label="关闭">×</button></div>
       <h2>绑定另一位用户</h2>
-      <p class="modal-copy">输入对方的绑定码。绑定后，右侧栏会显示对方的只读空间。</p>
-      <label class="field">
-        <span>PARTNER CODE / 对方绑定码</span>
-        <input id="bindCode" name="code" type="text" autocomplete="off" placeholder="LY-1024" required>
-      </label>
+      <p class="modal-copy">输入对方的绑定码。绑定后，右侧栏和共同空间会解锁。</p>
+      <label class="field"><span>PARTNER CODE / 对方绑定码</span><input id="bindCode" name="code" type="text" autocomplete="off" placeholder="LY-1024" required></label>
       <p class="form-error" id="bindError" role="alert"></p>
       <button class="primary-btn primary-btn--full" type="submit">建立连接 <span>→</span></button>
       <p class="modal-hint">演示：GH 用户输入 LY-1024；LY 用户输入 GH-2049</p>
     </form>
   </dialog>
 
-  <section class="space-view" id="spaceView" aria-hidden="true" hidden>
-    <header class="space-header">
-      <button class="space-back" id="closeSpace" type="button">← 返回终端</button>
-      <span class="micro" id="spaceCode">SPACE / 001</span>
-      <span class="space-mode" id="spaceMode">EDIT MODE</span>
+  <section class="room-view" id="roomView" aria-hidden="true" hidden>
+    <header class="room-top">
+      <button class="room-back" id="roomBack" type="button">← 返回终端</button>
+      <div class="room-title"><span class="micro" id="roomEyebrow">PERSONAL SPACE</span><h1 id="roomHeading">私人空间</h1></div>
+      <span class="room-mode" id="roomMode">EDIT</span>
     </header>
-    <div class="space-layout">
-      <aside class="space-side">
-        <span class="micro">SUBJECT FILE</span>
-        <div class="space-monogram" id="spaceMonogram">G</div>
-        <h2 id="spaceName">GH</h2>
-        <p id="spaceRole">PRIMARY RESEARCHER</p>
-        <div class="barcode" aria-hidden="true"></div>
+    <div class="room-body">
+      <aside class="room-side">
+        <div class="room-profile">
+          <div class="room-avatar" id="roomAvatar">G</div>
+          <h2 id="roomName">GH</h2>
+          <p id="roomRole">PRIMARY RESEARCHER</p>
+          <span class="room-access" id="roomAccess">EDIT ACCESS</span>
+        </div>
+        <nav class="room-nav" id="roomNav" aria-label="空间导航"></nav>
+        <div class="room-side-foot"><span>G&amp;L ARCHIVE</span><span>03 / 07</span><div class="barcode" aria-hidden="true"></div></div>
       </aside>
-      <div class="space-content">
-        <p class="micro">PRIVATE ARCHIVE / CONTENT SCAFFOLD</p>
-        <h1 id="spaceHeading">GH 的私人空间</h1>
-        <label class="field">
-          <span>SPACE TITLE / 空间标题</span>
-          <input id="spaceTitle" type="text" maxlength="40">
-        </label>
-        <label class="field">
-          <span>SPACE NOTE / 空间简介</span>
-          <textarea id="spaceNote" rows="4" maxlength="240"></textarea>
-        </label>
-        <div class="space-actions">
-          <button class="primary-btn" id="saveSpace" type="button">保存修改 <span>↗</span></button>
-          <p class="space-note" id="spaceNoteState">内容模块将在后续版本补充。</p>
-        </div>
-        <div class="module-grid">
-          <article><span>01</span><h3>时间轴</h3><p>共同记忆 / 待接入</p></article>
-          <article><span>02</span><h3>档案柜</h3><p>照片与文件 / 待接入</p></article>
-          <article><span>03</span><h3>计划板</h3><p>未来清单 / 待接入</p></article>
-          <article><span>04</span><h3>留言</h3><p>只属于两个人 / 待接入</p></article>
-        </div>
-      </div>
+      <main class="room-main" id="roomMain"></main>
     </div>
   </section>
 </body>
