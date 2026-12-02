@@ -23,18 +23,24 @@ LY：LY-1024
 
 登录 GH 后绑定 `LY-1024`；登录 LY 后绑定 `GH-2049`。
 
-## 重要限制
+## Supabase 云端
 
-当前仍是**前端本地演示**：
+配置步骤见 [supabase/README.md](supabase/README.md)。  
+SQL 建表文件：[supabase/schema.sql](supabase/schema.sql)。
 
-- 数据保存在浏览器 `localStorage`
+配置后可使用邮箱 + 密码登录、跨设备绑定与云端数据。
+
+## 本地演示限制
+
+未配置 Supabase 时，页面仍使用浏览器 `localStorage`：
+
+- 数据仅保存在当前浏览器
 - 不跨设备同步
 - 清除浏览器数据会丢失
 - 图片与录音会占用本地存储
-- 两个人在不同设备上无法共享日记、相册、留言和绑定关系
 - 不能作为真实密码系统
 
-要真正给两个人使用，下一步需要接 **Supabase / Firebase** 或自建后端。
+即使启用 Supabase，正式使用前也建议把图片/录音迁移到 Supabase Storage。
 
 ## 音乐 API
 
@@ -56,4 +62,5 @@ GitHub Pages 的 Source 必须为 **GitHub Actions**。
 
 ## 变更日志
 
-见 [CHANGELOG.md](CHANGELOG.md)。
+- [完整变更日志](CHANGELOG.md)
+- [GhLy-5.0 修改日志](logs/GhLy-5.0.md)

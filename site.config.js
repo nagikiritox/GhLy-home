@@ -7,6 +7,10 @@ window.SITE_CONFIG = {
     qq: "",
     netease: "",
   },
+  supabase: {
+    url: "",
+    anonKey: "",
+  },
   users: {
     gh: {
       id: "gh",

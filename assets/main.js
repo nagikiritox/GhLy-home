@@ -3,6 +3,8 @@
 
   const cfg = window.SITE_CONFIG || {};
   const users = cfg.users || {};
+  const cloud = window.GhLyCloud || { enabled: false };
+  let cloudSaveTimer = null;
   const KEY = "gl-joint-archive-v4";
   const LEGACY_KEY = "gl-joint-archive-v3";
   const $ = (s) => document.querySelector(s);
@@ -61,10 +63,16 @@
   function saveState() {
     try {
       localStorage.setItem(KEY, JSON.stringify(state));
-      return true;
     } catch (e) {
       return false;
     }
+    if (cloud.enabled && state.cloud?.userId) {
+      clearTimeout(cloudSaveTimer);
+      cloudSaveTimer = setTimeout(() => {
+        cloud.saveState(state).catch((error) => console.warn("[GhLyCloud] save failed:", error.message));
+      }, 450);
+    }
+    return true;
   }
 
   function uid() {
@@ -154,6 +162,9 @@
       setText("currentName", me.name);
       setText("bindingStatus", partner ? `${partner.name} / LINKED` : "未绑定");
       $("#bindingStatus")?.classList.toggle("is-linked", Boolean(partner));
+      setText("myCode", state.cloud?.bindCode || me.code || "---");
+    } else {
+      setText("myCode", "---");
     }
 
     setText("leftLabel", me ? me.label : "SUBJECT A");
@@ -207,10 +218,15 @@
   function setupDialogs() {
     const loginDialog = $("#loginDialog");
     const bindDialog = $("#bindDialog");
-    $("#loginBtn")?.addEventListener("click", () => openDialog(loginDialog));
+    const openLogin = () => {
+      $("#loginForm").hidden = false;
+      $("#cloudPanel").hidden = true;
+      openDialog(loginDialog);
+    };
+    $("#loginBtn")?.addEventListener("click", openLogin);
     $("#loginTrigger")?.addEventListener("click", () => {
       if (currentUser()) go({ view: "personal", side: "self", tab: "diary" });
-      else openDialog(loginDialog);
+      else openLogin();
     });
     $("#bindBtn")?.addEventListener("click", () => openDialog(bindDialog));
     $("#bindBtnSide")?.addEventListener("click", () => openDialog(bindDialog));
@@ -270,16 +286,33 @@
   }
 
   function setupBind() {
-    $("#bindForm")?.addEventListener("submit", (event) => {
+    $("#bindForm")?.addEventListener("submit", async (event) => {
       event.preventDefault();
       const me = currentUser();
       const code = ($("#bindCode").value || "").trim().toUpperCase();
-      const target = Object.values(users).find((user) => user.code === code);
       const error = $("#bindError");
       if (!me) {
         error.textContent = "请先登录个人档案。";
         return;
       }
+
+      if (cloud.enabled && state.cloud?.userId) {
+        try {
+          await cloud.bind(code);
+          const result = await cloud.loadState();
+          state = result.state;
+          saveState();
+          error.textContent = "";
+          closeDialog($("#bindDialog"));
+          updateUI();
+          go({ view: "home" }, true);
+        } catch (err) {
+          error.textContent = "云端绑定失败：" + (err.message || "请检查绑定码。");
+        }
+        return;
+      }
+
+      const target = Object.values(users).find((user) => user.code === code);
       if (!target || target.id === me.id) {
         error.textContent = "请输入另一位用户的绑定码。";
         return;
@@ -293,9 +326,95 @@
     });
   }
 
+  function persistLocalOnly() {
+    try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {}
+  }
+
+  function applyCloudResult(result) {
+    if (!result) return;
+    state = result.state;
+    state.cloud = result.cloud;
+    persistLocalOnly();
+    updateUI();
+  }
+
+  function setupCloud() {
+    const show = $("#showCloud");
+    const panel = $("#cloudPanel");
+    const demo = $("#loginForm");
+    const form = $("#cloudForm");
+
+    show?.addEventListener("click", () => {
+      if (!cloud.enabled) {
+        alert("Supabase 尚未配置。\n\n请先在 site.config.js 中填写 supabase.url 和 supabase.anonKey，然后执行 supabase/schema.sql。");
+        return;
+      }
+      demo.hidden = true;
+      panel.hidden = false;
+      $("#cloudEmail")?.focus();
+    });
+    $("#backDemo")?.addEventListener("click", () => {
+      panel.hidden = true;
+      demo.hidden = false;
+    });
+
+    form?.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const error = $("#cloudError");
+      error.textContent = "";
+      try {
+        await cloud.signIn($("#cloudEmail").value.trim(), $("#cloudPassword").value);
+        applyCloudResult(await cloud.loadState());
+        closeDialog($("#loginDialog"));
+        panel.hidden = true;
+        demo.hidden = false;
+        go({ view: "home" }, true);
+      } catch (err) {
+        error.textContent = "登录失败：" + (err.message || "检查邮箱和密码。");
+      }
+    });
+
+    $("#cloudSignUp")?.addEventListener("click", async () => {
+      const error = $("#cloudError");
+      error.textContent = "";
+      try {
+        const result = await cloud.signUp(
+          $("#cloudEmail").value.trim(),
+          $("#cloudPassword").value,
+          $("#cloudName").value.trim()
+        );
+        if (!result.session) {
+          error.textContent = "注册成功，请先到邮箱完成验证，然后回到这里登录。";
+          return;
+        }
+        applyCloudResult(await cloud.loadState());
+        closeDialog($("#loginDialog"));
+        panel.hidden = true;
+        demo.hidden = false;
+        go({ view: "home" }, true);
+      } catch (err) {
+        error.textContent = "注册失败：" + (err.message || "检查邮箱和密码。");
+      }
+    });
+
+    if (cloud.enabled) {
+      cloud.restore().then((result) => {
+        if (result) {
+          applyCloudResult(result);
+          updateUI();
+        }
+      });
+    }
+  }
+
   function setupLogout() {
-    $("#logoutBtn")?.addEventListener("click", () => {
+    $("#logoutBtn")?.addEventListener("click", async () => {
+      if (cloud.enabled && state.cloud) {
+        try { await cloud.signOut(); } catch (e) {}
+      }
       state.current = null;
+      state.cloud = null;
+      state.bound = false;
       saveState();
       updateUI();
       go({ view: "home" }, true);
@@ -725,7 +844,12 @@
         ${formField("DATE / 日期", "date", "date", today())}
         <label class="field full"><span>NOTE / 备注</span><input name="note" type="text" maxlength="120" placeholder="这个合集记录什么？"></label>
       </div><div class="form-actions"><button class="primary-btn" type="submit">创建合集 <span>↗</span></button><p class="form-message" data-message></p></div></form>` : ""}
-      ${collections.length ? `<div class="album-collections">${[...collections].reverse().map((item) => `<article class="collection-line" data-open-album="${item.id}"><div class="collection-cover">${item.photos?.[0] ? `<img src="${escapeHtml(item.photos[0].src)}" alt="">` : `<span>NO<br>PHOTO</span>`}</div><div class="collection-name"><span class="micro">COLLECTION</span><h3>${escapeHtml(item.title)}</h3><p>${escapeHtml(item.date || "")} · ${item.photos?.length || 0} 张照片</p></div><div class="collection-note">${escapeHtml(item.note || "")}</div><span class="collection-arrow">↗</span></article>`).join("")}</div>` : empty("把照片按合集整理，像档案一样保存。")}`;
+      ${collections.length ? `<div class="album-collections">${[...collections].reverse().map((item, index) => `<article class="collection-line" data-open-album="${item.id}">
+        <span class="collection-index">${String(index + 1).padStart(2, "0")}</span>
+        <div class="collection-name"><span class="micro">${escapeHtml(item.date || "")} / ${item.photos?.length || 0} PHOTOS</span><h3>${escapeHtml(item.title)}</h3><p>${escapeHtml(item.note || "未填写合集说明")}</p></div>
+        <span class="collection-count">${String(item.photos?.length || 0).padStart(2, "0")} <small>FILES</small></span>
+        <span class="collection-arrow">↗</span>
+      </article>`).join("")}</div>` : empty("把照片按合集整理，像档案一样保存。")}`;
   }
 
   function renderAnniversary(canEdit) {
@@ -1213,15 +1337,30 @@
       if (target.dataset.star) {
         const item = state.shared.anniversary.find((entry) => entry.id === target.dataset.star);
         if (!item) return;
-        $("#anniversaryDialogContent").innerHTML = `<div class="anniversary-zoom"><p class="micro">STELLAR RECORD</p><h2>${escapeHtml(item.title)}</h2><p class="anniversary-date">${escapeHtml(item.date)}</p><span class="data-tag">${dayLabel(item.date)}</span><p>${escapeHtml(item.note || "共同纪念日")}</p></div>`;
+        $("#anniversaryDialogContent").innerHTML = `<div class="anniversary-zoom"><p class="micro">STELLAR RECORD</p><h2>${escapeHtml(item.title)}</h2><p class="anniversary-date">${escapeHtml(item.date)}</p><span class="data-tag">${dayLabel(item.date)}</span>
+          <form data-anniversary-form data-id="${item.id}">
+            <label class="field"><span>TITLE / 名称</span><input name="title" type="text" maxlength="50" value="${escapeHtml(item.title)}" required></label>
+            <label class="field"><span>DATE / 日期</span><input name="date" type="date" value="${escapeHtml(item.date)}" required></label>
+            <label class="field"><span>NOTE / 备注</span><input name="note" type="text" maxlength="120" value="${escapeHtml(item.note || "")}"></label>
+            <div class="anniversary-actions"><button class="primary-btn" type="submit">保存修改 <span>↗</span></button><button class="delete-btn" type="button" data-anniversary-delete>删除这颗星</button></div>
+          </form>
+        </div>`;
         openDialog($("#anniversaryDialog"));
         return;
       }
       if (target.dataset.revealAddress !== undefined) {
         const code = prompt("输入对方的访问码以查看快递地址：");
         if (!code) return;
-        if (code.trim().toUpperCase() !== users[ctx.owner]?.code) return alert("访问码不正确。");
-        const address = profile(ctx.owner).info?.address || "未填写";
+        let address = profile(ctx.owner).info?.address || "未填写";
+        if (cloud.enabled && state.cloud) {
+          try {
+            address = (await cloud.revealAddress(code)) || "未填写";
+          } catch (error) {
+            return alert("验证失败：" + (error.message || "访问码不正确。"));
+          }
+        } else if (code.trim().toUpperCase() !== (profile(ctx.owner).code || users[ctx.owner]?.code)) {
+          return alert("访问码不正确。");
+        }
         const node = main.querySelector("#protectedAddress");
         if (node) node.textContent = address;
         target.remove();
@@ -1305,6 +1444,35 @@
     }
   }
 
+  function setupAnniversary() {
+    const dialog = $("#anniversaryDialog");
+    dialog?.addEventListener("submit", (event) => {
+      const form = event.target.closest("[data-anniversary-form]");
+      if (!form) return;
+      event.preventDefault();
+      const item = state.shared.anniversary.find((entry) => entry.id === form.dataset.id);
+      if (!item) return;
+      const data = new FormData(form);
+      item.title = String(data.get("title") || "").trim();
+      item.date = data.get("date") || item.date;
+      item.note = String(data.get("note") || "").trim();
+      if (saveState()) {
+        closeDialog(dialog);
+        renderRoom(route);
+      }
+    });
+    dialog?.addEventListener("click", (event) => {
+      if (!event.target.closest("[data-anniversary-delete]")) return;
+      const form = event.target.closest("[data-anniversary-form]");
+      if (!form || !confirm("删除这颗纪念日星星？")) return;
+      state.shared.anniversary = state.shared.anniversary.filter((entry) => entry.id !== form.dataset.id);
+      if (saveState()) {
+        closeDialog(dialog);
+        renderRoom(route);
+      }
+    });
+  }
+
   /* ---------------- boot / clock ---------------- */
   function setupBoot() {
     const boot = $("#boot");
@@ -1314,13 +1482,13 @@
       if (done) return;
       done = true;
       boot.classList.add("is-done");
-      setTimeout(() => boot.remove(), 300);
+      setTimeout(() => boot.remove(), 200);
     };
     $("#skipBoot")?.addEventListener("click", finish);
-    setTimeout(finish, 1100);
+    setTimeout(finish, 1000);
     setTimeout(() => setText("bootStatus", "LINKING IDENTITY..."), 250);
-    setTimeout(() => setText("bootStatus", "VERIFYING JOINT ARCHIVE..."), 600);
-    setTimeout(() => setText("bootStatus", "READY."), 900);
+    setTimeout(() => setText("bootStatus", "VERIFYING JOINT ARCHIVE..."), 550);
+    setTimeout(() => setText("bootStatus", "READY."), 850);
   }
 
   function setupClock() {
@@ -1333,10 +1501,12 @@
   updateUI();
   setupBoot();
   setupDialogs();
+  setupCloud();
   setupLogin();
   setupBind();
   setupLogout();
   setupCrop();
+  setupAnniversary();
   setupHistory();
   setupClock();
 })();

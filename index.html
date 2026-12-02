@@ -10,6 +10,8 @@
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="assets/styles.css">
   <script defer src="site.config.js"></script>
+  <script defer src="assets/vendor/supabase.js"></script>
+  <script defer src="assets/cloud.js"></script>
   <script defer src="assets/main.js"></script>
 </head>
 <body>
@@ -90,6 +92,7 @@
             <div><p class="micro">PARTNER LINK</p><strong id="bindingStatus">未绑定</strong></div>
             <button class="secondary-btn" id="bindBtn" type="button">输入绑定码</button>
           </div>
+          <p class="my-code">MY BIND CODE <strong id="myCode">---</strong></p>
         </div>
       </section>
 
@@ -151,7 +154,22 @@
       <p class="form-error" id="loginError" role="alert"></p>
       <button class="primary-btn primary-btn--full" type="submit">验证并进入 <span>→</span></button>
       <p class="modal-hint">演示访问码：GH-2049 / LY-1024</p>
+      <button class="cloud-link" id="showCloud" type="button">使用 Supabase 云端账户 →</button>
     </form>
+    <div class="cloud-panel" id="cloudPanel" hidden>
+      <form class="modal-card" id="cloudForm">
+        <div class="modal-head"><span class="micro">SUPABASE IDENTITY</span><button class="modal-close" type="button" data-close-dialog aria-label="关闭">×</button></div>
+        <h2>云端账户</h2>
+        <p class="modal-copy">登录后，日记、时间线、相册、留言和绑定关系会跨设备同步。</p>
+        <label class="field"><span>DISPLAY NAME / 名称（注册时使用）</span><input id="cloudName" name="name" type="text" maxlength="20" placeholder="GH"></label>
+        <label class="field"><span>EMAIL / 邮箱</span><input id="cloudEmail" name="email" type="email" autocomplete="email" required></label>
+        <label class="field"><span>PASSWORD / 密码</span><input id="cloudPassword" name="password" type="password" autocomplete="current-password" minlength="6" required></label>
+        <p class="form-error" id="cloudError" role="alert"></p>
+        <button class="primary-btn primary-btn--full" type="submit">云端登录 <span>→</span></button>
+        <button class="secondary-btn cloud-signup" id="cloudSignUp" type="button">创建新账户</button>
+        <button class="cloud-link" id="backDemo" type="button">← 返回本地演示</button>
+      </form>
+    </div>
   </dialog>
 
   <dialog class="modal" id="bindDialog">

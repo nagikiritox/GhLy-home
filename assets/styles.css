@@ -176,7 +176,7 @@ img, svg { display: block; max-width: 100%; }
   width: 0;
   height: 1px;
   background: var(--orange);
-  animation: boot-progress 1.1s var(--ease) forwards;
+  animation: boot-progress 0.9s var(--ease) forwards;
 }
 
 @keyframes boot-progress { to { width: 100%; } }
@@ -1361,6 +1361,90 @@ body.has-modal { overflow: hidden; }
   .track-row { grid-template-columns: minmax(0, 1fr) auto; }
   .track-row > span { grid-column: 1; }
 }
+
+/* V5 — album rows, star editing, responsive refinements */
+.boot::after { animation: scan 0.95s linear infinite; }
+.boot { transition-duration: 0.2s; }
+
+.album-collections { gap: 0; margin-top: 1.2rem; border-bottom: 1px solid var(--line-strong); }
+.collection-line {
+  grid-template-columns: 3.6rem minmax(0, 1fr) 5.2rem auto;
+  gap: 1.2rem;
+  padding: 1.15rem 0.35rem;
+  border: 0;
+  border-top: 1px solid var(--line-strong);
+  border-radius: 0;
+  background: transparent;
+}
+.collection-line:hover { background: rgba(77, 159, 255, 0.06); }
+.collection-index { color: var(--self); font-family: Consolas, monospace; font-size: 1.25rem; font-weight: 700; letter-spacing: -0.04em; }
+.collection-name h3 { font-size: clamp(1.1rem, 2vw, 1.6rem); letter-spacing: -0.04em; }
+.collection-name p { max-width: 34rem; }
+.collection-count { color: var(--muted); font-family: Consolas, monospace; font-size: 0.75rem; text-align: right; }
+.collection-count small { display: block; margin-top: 0.15rem; font-size: 0.42rem; letter-spacing: 0.1em; }
+.collection-arrow { color: var(--self); font-size: 1.2rem; }
+.photo-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0.9rem; }
+.photo-card { padding: 0.4rem; border-color: rgba(17,18,20,.22); background: #fff; box-shadow: 0 4px 14px rgba(17,18,20,.06); }
+.photo-card img { aspect-ratio: 1; }
+.photo-card figcaption { min-height: 1.2rem; padding: 0.35rem 0.05rem 0; color: var(--muted); font-size: 0.44rem; }
+.photo-card.is-selected { outline-color: var(--self); box-shadow: 0 0 0 3px var(--self-soft); }
+
+.anniversary-zoom form { margin-top: 1rem; }
+.anniversary-zoom .field > span { color: rgba(255,255,255,.5); }
+.anniversary-zoom .field input { border-color: rgba(255,255,255,.25); background: rgba(255,255,255,.05); color: #fff; }
+.anniversary-zoom .field input:focus { border-color: var(--read); }
+.anniversary-actions { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-top: 0.8rem; }
+.anniversary-actions .delete-btn { color: rgba(255,255,255,.55); }
+.anniversary-actions .delete-btn:hover { color: #ff9c8f; }
+
+/* Tablet / desktop zoom and mobile variants */
+@media (max-width: 1100px) {
+  .collection-index { font-size: 1rem; }
+  .photo-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .hero h1.hero-title--phrase { font-size: clamp(2.1rem, 5.4vw, 4.4rem); }
+}
+@media (max-width: 900px) {
+  .collection-line { grid-template-columns: 2.8rem minmax(0, 1fr) auto; }
+  .collection-count { display: none; }
+  .photo-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .anniversary-actions { align-items: flex-start; flex-direction: column; }
+}
+@media (max-width: 600px) {
+  .collection-line { grid-template-columns: 2.2rem minmax(0, 1fr) auto; gap: 0.7rem; padding: 0.9rem 0; }
+  .collection-index { font-size: 0.8rem; }
+  .collection-name h3 { font-size: 1rem; }
+  .collection-name p { font-size: 0.48rem; }
+  .photo-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.5rem; }
+  .photo-card { padding: 0.25rem; }
+  .qr-main { padding-top: 1.5rem; }
+  .qr-copy h1 { font-size: clamp(2.2rem, 11vw, 3.6rem); }
+}
+
+/* Supabase cloud login */
+.cloud-link {
+  display: block;
+  width: 100%;
+  margin-top: 0.9rem;
+  padding: 0.55rem 0;
+  border: 0;
+  border-top: 1px solid var(--line);
+  background: transparent;
+  color: var(--self);
+  font-size: 0.56rem;
+  letter-spacing: 0.04em;
+  text-align: left;
+}
+.cloud-link:hover { color: var(--ink); }
+.cloud-signup { width: 100%; margin-top: 0.55rem; }
+.my-code {
+  margin: 0;
+  padding: 0.55rem 0.9rem;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 0.48rem;
+  letter-spacing: 0.08em;
+}
+.my-code strong { margin-left: 0.4rem; color: var(--self); font-family: Consolas, monospace; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; transition-duration: 0.01ms !important; }
